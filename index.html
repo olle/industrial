@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="en" data-color-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Industrial — A Color System</title>
+  <meta name="description" content="An interactive exploration of the Industrial color system: sixteen sampled swatches, semantic tokens, signals, and data colors.">
+  <link rel="stylesheet" href="./industrial.css">
+  <style>
+    /* ------------------------------------------------------------------ */
+    /* Page design system: built only with Industrial color tokens.       */
+    /* ------------------------------------------------------------------ */
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 6rem;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--color-canvas);
+      color: var(--color-text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color .4s ease, color .4s ease;
+    }
+
+    ::selection {
+      background: var(--color-selection);
+      color: var(--color-text);
+    }
+
+    a { color: inherit; }
+
+    button { font: inherit; }
+
+    :focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+
+    .mono,
+    .eyebrow,
+    .nav-link,
+    .theme-toggle,
+    .swatch-index,
+    .swatch-hex,
+    .swatch-token,
+    .spec-label,
+    .code-block,
+    .series-number,
+    .status-index,
+    .footer-meta {
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--color-text-subtle);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 1.6rem;
+      height: 3px;
+      background: var(--color-action);
+    }
+
+    /* ── Top bar ──────────────────────────────────────────────────────── */
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .9rem clamp(1rem, 4vw, 3rem);
+      background: color-mix(in srgb, var(--color-canvas) 88%, transparent);
+      border-bottom: 1px solid var(--color-border-subtle);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -.03em;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 1.7rem;
+      height: 1.7rem;
+      background: var(--color-action);
+      color: var(--color-action-foreground);
+      font-size: .8rem;
+      font-weight: 900;
+      transform: rotate(-8deg);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    .nav-link {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--color-text-muted);
+      transition: color .2s ease;
+    }
+
+    .nav-link:hover { color: var(--color-text-link); }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .5rem .75rem;
+      border: 1px solid var(--color-border-strong);
+      background: var(--color-surface);
+      color: var(--color-text);
+      cursor: pointer;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--color-surface-accent);
+      border-color: var(--color-focus);
+    }
+
+    .theme-toggle .toggle-glyph {
+      width: .8rem;
+      height: .8rem;
+      border-radius: 50%;
+      background: var(--color-focus);
+      box-shadow: 0 0 0 3px var(--color-focus-outer), 0 0 0 4px var(--color-focus);
+    }
+
+    /* ── Hero ─────────────────────────────────────────────────────────── */
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+      gap: clamp(2rem, 5vw, 5rem);
+      align-items: center;
+      min-height: min(88vh, 800px);
+      padding: clamp(3rem, 8vw, 7rem) clamp(1rem, 4vw, 3rem);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, var(--color-border-subtle) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--color-border-subtle) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: .45;
+      pointer-events: none;
+    }
+
+    .hero-content,
+    .hero-visual { position: relative; z-index: 1; }
+
+    .hero h1 {
+      margin: 1.2rem 0 1.5rem;
+      max-width: 14ch;
+      font-size: clamp(3.3rem, 9vw, 8.5rem);
+      line-height: .88;
+      letter-spacing: -.07em;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .hero h1 .accent {
+      color: var(--color-action-hover);
+      -webkit-text-stroke: 2px var(--color-text);
+      paint-order: stroke fill;
+    }
+
+    .hero-lede {
+      max-width: 48ch;
+      font-size: clamp(1rem, 1.6vw, 1.25rem);
+      color: var(--color-text-muted);
+    }
+
+    .hero-lede strong { color: var(--color-text); }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .8rem;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      padding: .85rem 1.2rem;
+      border: 1px solid transparent;
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform .18s ease, background-color .18s ease, color .18s ease, border-color .18s ease;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: var(--color-action);
+      color: var(--color-action-foreground);
+    }
+
+    .btn-primary:hover { background: var(--color-action-hover); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--color-text);
+      border-color: var(--color-border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--color-surface-accent);
+      border-color: var(--color-focus);
+    }
+
+    .hero-visual {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: .7rem;
+      transform: rotate(2deg);
+    }
+
+    .hero-chip {
+      aspect-ratio: 1;
+      box-shadow: 0 18px 40px -24px var(--color-overlay);
+      animation: chip-in .7s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .hero-chip:nth-child(1) { background: var(--industrial-light-green); animation-delay: .05s; }
+    .hero-chip:nth-child(2) { background: var(--industrial-beige); animation-delay: .12s; }
+    .hero-chip:nth-child(3) { background: var(--industrial-light-blue); animation-delay: .19s; }
+    .hero-chip:nth-child(4) { background: var(--industrial-solar-yellow); animation-delay: .26s; }
+    .hero-chip:nth-child(5) { background: var(--industrial-medium-green); animation-delay: .33s; }
+    .hero-chip:nth-child(6) { background: var(--industrial-sandalwood); animation-delay: .40s; }
+    .hero-chip:nth-child(7) { background: var(--industrial-medium-blue); animation-delay: .47s; }
+    .hero-chip:nth-child(8) { background: var(--industrial-alert-orange); animation-delay: .54s; }
+    .hero-chip:nth-child(9) { background: var(--industrial-light-gray); animation-delay: .61s; }
+    .hero-chip:nth-child(10) { background: var(--industrial-soft-yellow); animation-delay: .68s; }
+    .hero-chip:nth-child(11) { background: var(--industrial-medium-gray); animation-delay: .75s; }
+    .hero-chip:nth-child(12) { background: var(--industrial-fire-red); animation-delay: .82s; }
+    .hero-chip:nth-child(13) { background: var(--industrial-deep-gray); animation-delay: .89s; }
+    .hero-chip:nth-child(14) { background: var(--industrial-safety-green); animation-delay: .96s; }
+    .hero-chip:nth-child(15) { background: var(--industrial-spotlight-buff); animation-delay: 1.03s; }
+    .hero-chip:nth-child(16) { background: var(--industrial-caution-blue); animation-delay: 1.1s; }
+
+    @keyframes chip-in {
+      from { opacity: 0; transform: translateY(24px) scale(.8); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ── Section shell ────────────────────────────────────────────────── */
+
+    section {
+      padding: clamp(4rem, 9vw, 8rem) clamp(1rem, 4vw, 3rem);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.2rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .section-head h2 {
+      margin: .7rem 0 0;
+      font-size: clamp(2rem, 4.5vw, 4rem);
+      line-height: 1;
+      letter-spacing: -.05em;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .section-note {
+      max-width: 38ch;
+      color: var(--color-text-muted);
+      font-size: .92rem;
+    }
+
+    /* ── Source palette ───────────────────────────────────────────────── */
+
+    .palette {
+      border-top: 6px solid var(--color-action);
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 1px;
+      background: var(--color-border);
+      border: 1px solid var(--color-border);
+    }
+
+    .swatch {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 210px;
+      padding: 1rem;
+      border: 0;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: filter .25s ease;
+    }
+
+    .swatch:hover { filter: brightness(1.06) saturate(1.15); }
+
+    .swatch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 4px solid transparent;
+      pointer-events: none;
+      transition: border-color .2s ease;
+    }
+
+    .swatch[aria-pressed="true"]::after { border-color: var(--color-focus); }
+
+    .swatch-index {
+      position: absolute;
+      top: .9rem;
+      left: 1rem;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      opacity: .65;
+    }
+
+    .swatch-token,
+    .swatch-hex {
+      position: relative;
+      z-index: 1;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      word-break: break-all;
+    }
+
+    .swatch-hex {
+      margin-top: .25rem;
+      font-size: .66rem;
+      opacity: .75;
+    }
+
+    .swatch[data-contrast="light"] { color: #fff; }
+    .swatch[data-contrast="dark"] { color: var(--industrial-ink); }
+
+    .selection-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1px;
+      padding: 1.2rem 1.4rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-top: 0;
+    }
+
+    .selection-copy { display: flex; align-items: center; gap: 1rem; }
+
+    .selection-dot {
+      width: 2.8rem;
+      height: 2.8rem;
+      flex: none;
+      background: var(--industrial-safety-green);
+      border: 1px solid var(--color-border-strong);
+    }
+
+    .selection-label {
+      display: block;
+      font-size: .65rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--color-text-subtle);
+    }
+
+    .selection-value {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .9rem;
+      font-weight: 700;
+    }
+
+    /* ── Syntax / code ────────────────────────────────────────────────── */
+
+    .code-block {
+      margin: 0;
+      padding: 1.1rem 1.3rem;
+      background: var(--color-surface-inverted);
+      color: var(--color-text-inverted);
+      font-size: .78rem;
+      line-height: 1.7;
+      overflow-x: auto;
+    }
+
+    .code-block .code-comment { color: var(--color-text-subtle); opacity: .8; }
+    .code-block .code-prop { color: var(--color-text-link); }
+
+    /* ── Semantic roles ───────────────────────────────────────────────── */
+
+    .semantic {
+      background: var(--color-surface-muted);
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .role-card {
+      padding: 1.5rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      box-shadow: 0 20px 40px -34px var(--color-overlay);
+    }
+
+    .role-card h3 {
+      margin: 0 0 .5rem;
+      font-size: .9rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .role-card p {
+      margin: 0 0 1.2rem;
+      font-size: .85rem;
+      color: var(--color-text-muted);
+    }
+
+    .role-demo {
+      display: grid;
+      gap: .5rem;
+    }
+
+    .demo-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .8rem;
+      padding: .7rem .85rem;
+      background: var(--color-surface-sunken);
+      border: 1px solid var(--color-border-subtle);
+      font-size: .78rem;
+    }
+
+    .demo-line .mono { font-size: .68rem; color: var(--color-text-subtle); }
+
+    .demo-chip {
+      display: inline-block;
+      width: 1rem;
+      height: 1rem;
+      border: 1px solid var(--color-border-strong);
+      vertical-align: -.1em;
+      margin-right: .5rem;
+    }
+
+    .demo-chip.text { background: var(--color-text); }
+    .demo-chip.muted { background: var(--color-text-muted); }
+    .demo-chip.subtle { background: var(--color-text-subtle); }
+    .demo-chip.link { background: var(--color-text-link); }
+    .demo-chip.accent { background: var(--color-surface-accent); }
+    .demo-chip.selected { background: var(--color-surface-selected); }
+
+    .demo-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+    .demo-actions .btn {
+      padding: .55rem .8rem;
+      font-size: .65rem;
+      transform: none;
+    }
+
+    .demo-actions .btn:active { background: var(--color-action-active); }
+
+    .demo-input {
+      width: 100%;
+      padding: .65rem .8rem;
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border-strong);
+      font-size: .8rem;
+    }
+
+    .demo-input:focus {
+      outline: none;
+      border-color: var(--color-focus);
+      box-shadow: 0 0 0 2px var(--color-focus-outer), 0 0 0 3px var(--color-focus);
+    }
+
+    .demo-input::placeholder { color: var(--color-text-subtle); }
+
+    /* ── Signals ──────────────────────────────────────────────────────── */
+
+    .signals { border-top: 6px solid var(--color-status-danger); }
+
+    .signal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1px;
+      background: var(--color-border);
+      border: 1px solid var(--color-border);
+    }
+
+    .signal {
+      position: relative;
+      min-height: 190px;
+      padding: 1.4rem;
+      background: var(--color-status-soft);
+      color: var(--color-status-foreground);
+      border: 0;
+      text-align: left;
+    }
+
+    .signal-success { --color-status-soft: var(--color-status-success-soft); --color-status-foreground: var(--color-status-success); }
+    .signal-warning { --color-status-soft: var(--color-status-warning-soft); --color-status-foreground: var(--color-status-warning-foreground); }
+    .signal-caution { --color-status-soft: var(--color-status-caution-soft); --color-status-foreground: var(--color-status-caution); }
+    .signal-alert { --color-status-soft: var(--color-status-alert-soft); --color-status-foreground: var(--color-status-alert-foreground); }
+    .signal-danger { --color-status-soft: var(--color-status-danger-soft); --color-status-foreground: var(--color-status-danger); }
+    .signal-info { --color-status-soft: var(--color-status-info-soft); --color-status-foreground: var(--color-status-info); }
+    .signal-neutral { --color-status-soft: var(--color-status-neutral-soft); --color-status-foreground: var(--color-status-neutral-foreground); }
+
+    .signal-index {
+      display: block;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      opacity: .6;
+    }
+
+    .signal h3 {
+      margin: 1.2rem 0 .4rem;
+      font-size: 1.5rem;
+      line-height: 1;
+      letter-spacing: -.04em;
+      text-transform: uppercase;
+    }
+
+    .signal p {
+      margin: 0;
+      font-size: .8rem;
+      font-weight: 600;
+      opacity: .85;
+    }
+
+    .signal-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 6px;
+      background: currentColor;
+    }
+
+    .signal-note {
+      display: flex;
+      gap: .8rem;
+      align-items: flex-start;
+      margin-top: 1.2rem;
+      padding: 1rem 1.2rem;
+      background: var(--color-surface);
+      border-left: 4px solid var(--color-status-warning);
+      color: var(--color-text-muted);
+      font-size: .85rem;
+    }
+
+    .signal-note strong { color: var(--color-text); }
+
+    /* ── Data ─────────────────────────────────────────────────────────── */
+
+    .data {
+      background: var(--color-surface-muted);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .data-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(220px, .6fr);
+      gap: 1.2rem;
+    }
+
+    .chart-card,
+    .series-card {
+      padding: 1.5rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+    }
+
+    .chart-title {
+      margin: 0 0 1.5rem;
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--color-text-subtle);
+    }
+
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      gap: clamp(.4rem, 1.5vw, 1rem);
+      height: 260px;
+      padding-bottom: 1px;
+      border-bottom: 2px solid var(--color-text);
+    }
+
+    .bar {
+      flex: 1;
+      min-width: 0;
+      height: var(--h);
+      background: var(--bar-color);
+      border-top: 3px solid var(--color-text);
+      animation: bar-rise .7s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: var(--delay);
+      transform-origin: bottom;
+    }
+
+    @keyframes bar-rise {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+
+    .chart-axis {
+      display: flex;
+      gap: clamp(.4rem, 1.5vw, 1rem);
+      margin-top: .5rem;
+    }
+
+    .chart-axis span {
+      flex: 1;
+      min-width: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .6rem;
+      text-align: center;
+      color: var(--color-text-subtle);
+    }
+
+    .series-list { display: grid; gap: .6rem; }
+
+    .series-item {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      padding: .5rem .7rem;
+      background: var(--color-surface-sunken);
+      border: 1px solid var(--color-border-subtle);
+      font-size: .78rem;
+    }
+
+    .series-swatch {
+      width: 1.4rem;
+      height: 1.4rem;
+      flex: none;
+      border: 1px solid var(--color-border-strong);
+    }
+
+    .series-number {
+      margin-left: auto;
+      font-size: .65rem;
+      color: var(--color-text-subtle);
+    }
+
+    /* ── Playground ───────────────────────────────────────────────────── */
+
+    .playground {
+      border-top: 6px solid var(--color-action-active);
+    }
+
+    .playground-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.2rem;
+    }
+
+    .control-panel,
+    .preview-panel {
+      padding: 1.5rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .control-row label {
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    .swatch-select {
+      flex: 1;
+      min-width: 220px;
+      padding: .65rem .8rem;
+      background: var(--color-surface-muted);
+      color: var(--color-text);
+      border: 1px solid var(--color-border-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .75rem;
+    }
+
+    .preview-canvas {
+      min-height: 260px;
+      padding: 1.5rem;
+      background: var(--industrial-safety-green);
+      color: var(--preview-foreground, #fff);
+      border: 1px solid var(--color-border-strong);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color .35s ease, color .35s ease;
+    }
+
+    .preview-canvas h3 {
+      margin: 0;
+      max-width: 16ch;
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      line-height: 1;
+      letter-spacing: -.05em;
+      text-transform: uppercase;
+    }
+
+    .preview-canvas p {
+      margin: 0;
+      max-width: 45ch;
+      font-size: .9rem;
+      font-weight: 600;
+      opacity: .9;
+    }
+
+    .contrast-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      margin-top: 1rem;
+      padding: .4rem .6rem;
+      border: 1px solid currentColor;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    /* ── Specs / footer ───────────────────────────────────────────────── */
+
+    .specs {
+      background: var(--color-surface-inverted);
+      color: var(--color-text-inverted);
+    }
+
+    .specs .eyebrow { color: color-mix(in srgb, var(--color-text-inverted) 60%, transparent); }
+    .specs .eyebrow::before { background: var(--color-text-inverted); }
+    .specs .section-head { border-color: color-mix(in srgb, var(--color-text-inverted) 30%, transparent); }
+    .specs .section-note { color: color-mix(in srgb, var(--color-text-inverted) 70%, transparent); }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1px;
+      background: color-mix(in srgb, var(--color-text-inverted) 20%, transparent);
+      border: 1px solid color-mix(in srgb, var(--color-text-inverted) 20%, transparent);
+    }
+
+    .spec-item {
+      padding: 1.4rem;
+      background: var(--color-surface-inverted);
+    }
+
+    .spec-label {
+      display: block;
+      margin-bottom: .5rem;
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      opacity: .65;
+    }
+
+    .spec-value { font-size: 1.1rem; font-weight: 800; }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 2rem clamp(1rem, 4vw, 3rem);
+      background: var(--color-canvas);
+      color: var(--color-text-muted);
+      border-top: 1px solid var(--color-border);
+    }
+
+    .footer-meta { font-size: .65rem; letter-spacing: .1em; text-transform: uppercase; }
+
+    /* ── Responsive ───────────────────────────────────────────────────── */
+
+    @media (max-width: 820px) {
+      .nav { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero h1 { max-width: none; }
+      .data-layout,
+      .playground-grid { grid-template-columns: 1fr; }
+      .hero-visual { max-width: 520px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Industrial, back to top">
+      <span class="brand-mark" aria-hidden="true">I</span>
+      <span>Industrial</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <a class="nav-link" href="#palette">Palette</a>
+      <a class="nav-link" href="#semantic">Semantic</a>
+      <a class="nav-link" href="#signals">Signals</a>
+      <a class="nav-link" href="#data">Data</a>
+      <a class="nav-link" href="#playground">Playground</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme">
+      <span class="toggle-glyph" aria-hidden="true"></span>
+      <span id="theme-label">Dark</span>
+    </button>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <span class="eyebrow">Color system / v1.0</span>
+        <h1 id="hero-title">Industrial <span class="accent">strength.</span><br>Quiet precision.</h1>
+        <p class="hero-lede">
+          Sixteen colors sampled from an industrial safety chart, reduced to a
+          <strong>color-only design system</strong>. No type, no layout, no noise — just
+          semantic tokens with meaning baked in.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#palette">Explore the palette <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-secondary" href="#playground">Try a color <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-chip"></div><div class="hero-chip"></div><div class="hero-chip"></div><div class="hero-chip"></div>
+        <div class="hero-chip"></div><div class="hero-chip"></div><div class="hero-chip"></div><div class="hero-chip"></div>
+        <div class="hero-chip"></div><div class="hero-chip"></div><div class="hero-chip"></div><div class="hero-chip"></div>
+        <div class="hero-chip"></div><div class="hero-chip"></div><div class="hero-chip"></div><div class="hero-chip"></div>
+      </div>
+    </section>
+
+    <section class="palette" id="palette" aria-labelledby="palette-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">01 / Source</span>
+          <h2 id="palette-title">Sixteen colors.<br>One origin.</h2>
+        </div>
+        <p class="section-note">
+          Digital readings from the center of each printed rectangle on the chart.
+          Select a swatch to inspect its token and copy the variable name.
+        </p>
+      </div>
+      <div class="palette-grid" id="palette-grid"></div>
+      <div class="selection-bar">
+        <div class="selection-copy">
+          <span class="selection-dot" id="selection-dot" aria-hidden="true"></span>
+          <span>
+            <span class="selection-label">Selected token</span>
+            <span class="selection-value" id="selection-value">--industrial-safety-green</span>
+          </span>
+        </div>
+        <button class="btn btn-secondary" id="copy-token" type="button">Copy variable</button>
+      </div>
+    </section>
+
+    <section class="semantic" id="semantic" aria-labelledby="semantic-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">02 / Semantic</span>
+          <h2 id="semantic-title">Meaning over<br>hex values.</h2>
+        </div>
+        <p class="section-note">
+          Semantic roles map raw colors to jobs: surfaces, text, actions, focus.
+          Toggle the theme above — these roles stay consistent.
+        </p>
+      </div>
+      <div class="role-grid">
+        <article class="role-card">
+          <h3>Text &amp; surfaces</h3>
+          <p>Everyday reading and layering roles.</p>
+          <div class="role-demo">
+            <div class="demo-line"><span><span class="demo-chip text"></span>Body text</span><span class="mono">--color-text</span></div>
+            <div class="demo-line"><span><span class="demo-chip muted"></span>Muted text</span><span class="mono">--color-text-muted</span></div>
+            <div class="demo-line"><span><span class="demo-chip accent"></span>Accent surface</span><span class="mono">--color-surface-accent</span></div>
+            <div class="demo-line"><span><span class="demo-chip selected"></span>Selected surface</span><span class="mono">--color-surface-selected</span></div>
+          </div>
+        </article>
+        <article class="role-card">
+          <h3>Actions &amp; inputs</h3>
+          <p>Interactive roles for controls and focus.</p>
+          <div class="role-demo">
+            <div class="demo-actions">
+              <button class="btn btn-primary" type="button">Primary</button>
+              <button class="btn btn-secondary" type="button">Secondary</button>
+            </div>
+            <input class="demo-input" type="text" placeholder="Focus this input…" aria-label="Demo input">
+            <span class="mono">outline: var(--color-focus)</span>
+          </div>
+        </article>
+        <article class="role-card">
+          <h3>Usage</h3>
+          <p>Reference roles, not raw swatches.</p>
+          <pre class="code-block"><code><span class="code-comment">/* Good */</span>
+.card {
+  background: var(<span class="code-prop">--color-surface</span>);
+  color: var(<span class="code-prop">--color-text</span>);
+  border: 1px solid var(<span class="code-prop">--color-border</span>);
+}</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <section class="signals" id="signals" aria-labelledby="signals-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">03 / Signals</span>
+          <h2 id="signals-title">Colors that<br>mean something.</h2>
+        </div>
+        <p class="section-note">
+          Status roles reserve meaning: success, warning, caution, alert, danger, info, neutral.
+          They are signals, never decoration.
+        </p>
+      </div>
+      <div class="signal-grid">
+        <article class="signal signal-success">
+          <span class="signal-index">01 / success</span>
+          <h3>Safe</h3>
+          <p>Positive state · safety green</p>
+          <span class="signal-bar" aria-hidden="true"></span>
+        </article>
+        <article class="signal signal-warning">
+          <span class="signal-index">02 / warning</span>
+          <h3>Attention</h3>
+          <p>Caution needed · solar yellow</p>
+          <span class="signal-bar" aria-hidden="true"></span>
+        </article>
+        <article class="signal signal-caution">
+          <span class="signal-index">03 / caution</span>
+          <h3>Notice</h3>
+          <p>Procedural caution · caution blue</p>
+          <span class="signal-bar" aria-hidden="true"></span>
+        </article>
+        <article class="signal signal-alert">
+          <span class="signal-index">04 / alert</span>
+          <h3>Elevated</h3>
+          <p>Escalated hazard · alert orange</p>
+          <span class="signal-bar" aria-hidden="true"></span>
+        </article>
+        <article class="signal signal-danger">
+          <span class="signal-index">05 / danger</span>
+          <h3>Critical</h3>
+          <p>Fire / stop · fire red</p>
+          <span class="signal-bar" aria-hidden="true"></span>
+        </article>
+        <article class="signal signal-info">
+          <span class="signal-index">06 / info</span>
+          <h3>Info</h3>
+          <p>Neutral information · medium blue</p>
+          <span class="signal-bar" aria-hidden="true"></span>
+        </article>
+        <article class="signal signal-neutral">
+          <span class="signal-index">07 / neutral</span>
+          <h3>Idle</h3>
+          <p>Inactive state · medium gray</p>
+          <span class="signal-bar" aria-hidden="true"></span>
+        </article>
+      </div>
+      <div class="signal-note">
+        <span aria-hidden="true">▲</span>
+        <span><strong>Design rule:</strong> keep status colors out of ordinary chart series unless the data actually represents those signals.</span>
+      </div>
+    </section>
+
+    <section class="data" id="data" aria-labelledby="data-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">04 / Data</span>
+          <h2 id="data-title">Stable series,<br>readable charts.</h2>
+        </div>
+        <p class="section-note">
+          Eight ordered data roles keep categorical charts consistent across themes
+          and surfaces.
+        </p>
+      </div>
+      <div class="data-layout">
+        <div class="chart-card">
+          <p class="chart-title">Quarterly output / relative units</p>
+          <div class="chart" aria-label="Bar chart with eight series values">
+            <div class="bar" style="--bar-color: var(--color-data-1); --h: 42%; --delay: .05s"></div>
+            <div class="bar" style="--bar-color: var(--color-data-2); --h: 68%; --delay: .1s"></div>
+            <div class="bar" style="--bar-color: var(--color-data-3); --h: 54%; --delay: .15s"></div>
+            <div class="bar" style="--bar-color: var(--color-data-4); --h: 88%; --delay: .2s"></div>
+            <div class="bar" style="--bar-color: var(--color-data-5); --h: 35%; --delay: .25s"></div>
+            <div class="bar" style="--bar-color: var(--color-data-6); --h: 73%; --delay: .3s"></div>
+            <div class="bar" style="--bar-color: var(--color-data-7); --h: 47%; --delay: .35s"></div>
+            <div class="bar" style="--bar-color: var(--color-data-8); --h: 61%; --delay: .4s"></div>
+          </div>
+          <div class="chart-axis" aria-hidden="true">
+            <span>01</span><span>02</span><span>03</span><span>04</span>
+            <span>05</span><span>06</span><span>07</span><span>08</span>
+          </div>
+        </div>
+        <div class="series-card">
+          <p class="chart-title">Series order</p>
+          <div class="series-list">
+            <div class="series-item"><span class="series-swatch" style="background: var(--color-data-1)"></span>Deep gray <span class="series-number">01</span></div>
+            <div class="series-item"><span class="series-swatch" style="background: var(--color-data-2)"></span>Medium blue <span class="series-number">02</span></div>
+            <div class="series-item"><span class="series-swatch" style="background: var(--color-data-3)"></span>Medium green <span class="series-number">03</span></div>
+            <div class="series-item"><span class="series-swatch" style="background: var(--color-data-4)"></span>Sandalwood <span class="series-number">04</span></div>
+            <div class="series-item"><span class="series-swatch" style="background: var(--color-data-5)"></span>Caution blue <span class="series-number">05</span></div>
+            <div class="series-item"><span class="series-swatch" style="background: var(--color-data-6)"></span>Alert orange <span class="series-number">06</span></div>
+            <div class="series-item"><span class="series-swatch" style="background: var(--color-data-7)"></span>Fire red <span class="series-number">07</span></div>
+            <div class="series-item"><span class="series-swatch" style="background: var(--color-data-8)"></span>Light green <span class="series-number">08</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="playground" id="playground" aria-labelledby="playground-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">05 / Playground</span>
+          <h2 id="playground-title">Put a swatch<br>to work.</h2>
+        </div>
+        <p class="section-note">
+          Pick any source color to preview it as a surface and see which foreground
+          keeps the text legible.
+        </p>
+      </div>
+      <div class="playground-grid">
+        <div class="control-panel">
+          <div class="control-row">
+            <label for="swatch-select">Choose a source color</label>
+          </div>
+          <div class="control-row">
+            <select class="swatch-select" id="swatch-select"></select>
+          </div>
+          <pre class="code-block"><code>.panel {
+  background: var(<span class="code-prop" id="code-token">--industrial-safety-green</span>);
+  color: var(<span class="code-prop">--color-text-inverted</span>);
+}</code></pre>
+        </div>
+        <div class="preview-canvas" id="preview-canvas">
+          <div>
+            <span class="eyebrow" style="color: inherit; opacity: .7;">Live preview</span>
+            <h3>Built for the real world.</h3>
+          </div>
+          <div>
+            <p>Industrial colors are made for interfaces that communicate clearly: dashboards, controls, status, and data.</p>
+            <span class="contrast-badge" id="contrast-badge">Foreground: light</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="specs" id="specs" aria-labelledby="specs-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">06 / Specs</span>
+          <h2 id="specs-title">The small print.</h2>
+        </div>
+        <p class="section-note">A compact reference for what the stylesheet does — and what it deliberately leaves out.</p>
+      </div>
+      <div class="spec-grid">
+        <div class="spec-item"><span class="spec-label">File</span><span class="spec-value">industrial.css</span></div>
+        <div class="spec-item"><span class="spec-label">Source palette</span><span class="spec-value">16 swatches</span></div>
+        <div class="spec-item"><span class="spec-label">Theme hook</span><span class="spec-value">data-color-theme</span></div>
+        <div class="spec-item"><span class="spec-label">Cascade layer</span><span class="spec-value">@layer industrial-colors</span></div>
+        <div class="spec-item"><span class="spec-label">Modern CSS</span><span class="spec-value">color-mix()</span></div>
+        <div class="spec-item"><span class="spec-label">Scope</span><span class="spec-value">Color only</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="brand-mark" aria-hidden="true">I</span>
+    <span class="footer-meta">Industrial · A color-only design system</span>
+    <a class="nav-link" href="#top">Back to top ↑</a>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SWATCHES = [
+        { token: '--industrial-light-green',   hex: '#B8DCC2', contrast: 'dark'  },
+        { token: '--industrial-medium-green',  hex: '#508E5B', contrast: 'light' },
+        { token: '--industrial-beige',         hex: '#DFD8C3', contrast: 'dark'  },
+        { token: '--industrial-sandalwood',    hex: '#998656', contrast: 'light' },
+        { token: '--industrial-light-blue',    hex: '#AFCFDA', contrast: 'dark'  },
+        { token: '--industrial-medium-blue',   hex: '#507B82', contrast: 'light' },
+        { token: '--industrial-soft-yellow',   hex: '#FFFAB5', contrast: 'dark'  },
+        { token: '--industrial-solar-yellow',  hex: '#F2CA01', contrast: 'dark'  },
+        { token: '--industrial-light-gray',    hex: '#BFD1D1', contrast: 'dark'  },
+        { token: '--industrial-alert-orange',  hex: '#E35700', contrast: 'light' },
+        { token: '--industrial-medium-gray',   hex: '#6A897E', contrast: 'light' },
+        { token: '--industrial-fire-red',      hex: '#7E0003', contrast: 'light' },
+        { token: '--industrial-deep-gray',     hex: '#4B6F5B', contrast: 'light' },
+        { token: '--industrial-safety-green',  hex: '#018439', contrast: 'light' },
+        { token: '--industrial-spotlight-buff',hex: '#E9E1B2', contrast: 'dark'  },
+        { token: '--industrial-caution-blue',  hex: '#00628B', contrast: 'light' }
+      ];
+
+      const grid = document.getElementById('palette-grid');
+      const select = document.getElementById('swatch-select');
+      const selectionDot = document.getElementById('selection-dot');
+      const selectionValue = document.getElementById('selection-value');
+      const copyButton = document.getElementById('copy-token');
+      const preview = document.getElementById('preview-canvas');
+      const contrastBadge = document.getElementById('contrast-badge');
+      const codeToken = document.getElementById('code-token');
+      const themeButton = document.getElementById('theme-toggle');
+      const themeLabel = document.getElementById('theme-label');
+
+      let selectedIndex = 13; // safety green
+
+      const labelFor = (token) => token.replace('--industrial-', '').replace(/-/g, ' ');
+
+      // Build palette grid.
+      SWATCHES.forEach((swatch, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'swatch';
+        button.dataset.index = String(index);
+        button.dataset.contrast = swatch.contrast;
+        button.style.background = `var(${swatch.token})`;
+        button.setAttribute('aria-pressed', String(index === selectedIndex));
+        button.setAttribute('aria-label', `${labelFor(swatch.token)} ${swatch.hex}`);
+        button.innerHTML = `
+          <span class="swatch-index">${String(index + 1).padStart(2, '0')}</span>
+          <span class="swatch-token">${swatch.token}</span>
+          <span class="swatch-hex">${swatch.hex}</span>
+        `;
+        button.addEventListener('click', () => selectSwatch(index));
+        grid.appendChild(button);
+      });
+
+      // Build playground options.
+      SWATCHES.forEach((swatch, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = `${labelFor(swatch.token)} · ${swatch.hex}`;
+        select.appendChild(option);
+      });
+
+      function selectSwatch(index) {
+        selectedIndex = index;
+        const swatch = SWATCHES[index];
+
+        grid.querySelectorAll('.swatch').forEach((el, i) => {
+          el.setAttribute('aria-pressed', String(i === index));
+        });
+
+        select.value = String(index);
+        selectionDot.style.background = `var(${swatch.token})`;
+        selectionValue.textContent = swatch.token;
+        preview.style.background = `var(${swatch.token})`;
+        preview.style.setProperty('--preview-foreground', swatch.contrast === 'light' ? '#FFFFFF' : '#17251F');
+        contrastBadge.textContent = swatch.contrast === 'light' ? 'Foreground: light' : 'Foreground: dark';
+        codeToken.textContent = swatch.token;
+      }
+
+      select.addEventListener('change', (event) => selectSwatch(Number(event.target.value)));
+
+      copyButton.addEventListener('click', async () => {
+        const token = SWATCHES[selectedIndex].token;
+        try {
+          await navigator.clipboard.writeText(`var(${token})`);
+          copyButton.textContent = 'Copied ✓';
+        } catch (_) {
+          copyButton.textContent = token;
+        }
+        window.setTimeout(() => { copyButton.textContent = 'Copy variable'; }, 1600);
+      });
+
+      // Theme toggle: explicit light <-> dark.
+      const root = document.documentElement;
+      const currentTheme = () => root.getAttribute('data-color-theme') === 'dark' ? 'dark' : 'light';
+      const updateThemeLabel = () => {
+        themeLabel.textContent = currentTheme() === 'dark' ? 'Light' : 'Dark';
+        themeButton.setAttribute('aria-label', `Switch to ${themeLabel.textContent.toLowerCase()} theme`);
+      };
+
+      themeButton.addEventListener('click', () => {
+        const next = currentTheme() === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-color-theme', next);
+        updateThemeLabel();
+      });
+
+      updateThemeLabel();
+      selectSwatch(selectedIndex);
+    })();
+  </script>
+</body>
+</html>
