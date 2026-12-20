@@ -1,0 +1,276 @@
+/*
+ * Industrial — Color System
+ * --------------------------------
+ * A color-only design system distilled from the supplied industrial safety chart.
+ *
+ * Source palette: 16 chart swatches, sampled from the center of each printed
+ * rectangle. Values are close digital readings, not authoritative print/Pantone
+ * specifications; paper, ink, age, lighting and photography affect the result.
+ *
+ * Usage:
+ *   var(--color-text)
+ *   var(--color-surface)
+ *   var(--color-status-danger)
+ *   var(--color-status-danger-foreground)
+ *
+ * Semantic colors carry meaning. Do not repurpose status colors as decoration.
+ * This file intentionally defines color only: no type, spacing, layout or reset.
+ */
+
+@layer industrial-colors {
+  :root {
+    color-scheme: light;
+
+    /* ── 1. Source palette: the sixteen colors in the chart ─────────────── */
+
+    --industrial-light-green:   #B8DCC2;
+    --industrial-medium-green:  #508E5B;
+    --industrial-beige:         #DFD8C3;
+    --industrial-sandalwood:    #998656;
+    --industrial-light-blue:    #AFCFDA;
+    --industrial-medium-blue:   #507B82;
+    --industrial-soft-yellow:   #FFFAB5;
+    --industrial-solar-yellow:  #F2CA01;
+    --industrial-light-gray:    #BFD1D1;
+    --industrial-alert-orange:  #E35700;
+    --industrial-medium-gray:   #6A897E;
+    --industrial-fire-red:      #7E0003;
+    --industrial-deep-gray:     #4B6F5B;
+    --industrial-safety-green:  #018439;
+    --industrial-spotlight-buff:#E9E1B2;
+    --industrial-caution-blue:  #00628B;
+
+    /* ── 2. Extended working colors ──────────────────────────────────────
+       These are derived from chart colors rather than a separate palette.
+       Use the source tokens above when exact palette identity matters.       */
+
+    --industrial-ink:            #17251F;
+    --industrial-ink-soft:       #34483E;
+    --industrial-paper:          #F7F5EC;
+    --industrial-paper-raised:   #FFFEF8;
+    --industrial-paper-muted:    #EEEBDD;
+    --industrial-night:          #14221D;
+    --industrial-night-raised:   #1D3028;
+    --industrial-night-muted:    #293D34;
+
+    /* ── 3. Primitive ramps ──────────────────────────────────────────────
+       Ramps are useful for hover, selected, subtle and disabled states.
+       The original chart colors remain the source of each ramp.             */
+
+    --color-green-50:  color-mix(in srgb, var(--industrial-light-green) 24%, white);
+    --color-green-100: color-mix(in srgb, var(--industrial-light-green) 58%, white);
+    --color-green-200: var(--industrial-light-green);
+    --color-green-500: var(--industrial-medium-green);
+    --color-green-700: var(--industrial-deep-gray);
+    --color-green-800: var(--industrial-safety-green);
+
+    --color-blue-50:  color-mix(in srgb, var(--industrial-light-blue) 24%, white);
+    --color-blue-100: color-mix(in srgb, var(--industrial-light-blue) 58%, white);
+    --color-blue-200: var(--industrial-light-blue);
+    --color-blue-500: var(--industrial-medium-blue);
+    --color-blue-700: var(--industrial-caution-blue);
+
+    --color-yellow-50:  color-mix(in srgb, var(--industrial-soft-yellow) 35%, white);
+    --color-yellow-100: var(--industrial-soft-yellow);
+    --color-yellow-300: var(--industrial-solar-yellow);
+
+    --color-orange-100: color-mix(in srgb, var(--industrial-alert-orange) 14%, white);
+    --color-orange-500: var(--industrial-alert-orange);
+
+    --color-red-100: color-mix(in srgb, var(--industrial-fire-red) 12%, white);
+    --color-red-700: var(--industrial-fire-red);
+
+    --color-neutral-50:  var(--industrial-paper-raised);
+    --color-neutral-100: var(--industrial-paper);
+    --color-neutral-200: var(--industrial-beige);
+    --color-neutral-300: var(--industrial-spotlight-buff);
+    --color-neutral-400: var(--industrial-light-gray);
+    --color-neutral-500: var(--industrial-medium-gray);
+    --color-neutral-700: var(--industrial-deep-gray);
+    --color-neutral-900: var(--industrial-ink);
+
+    /* ── 4. Semantic roles: everyday interface ─────────────────────────── */
+
+    --color-canvas:             var(--industrial-paper);
+    --color-surface:            var(--industrial-paper-raised);
+    --color-surface-muted:      var(--industrial-paper-muted);
+    --color-surface-sunken:     var(--industrial-beige);
+    --color-surface-accent:     var(--color-green-50);
+    --color-surface-selected:   var(--color-blue-50);
+    --color-surface-inverted:   var(--industrial-night);
+
+    --color-text:               var(--industrial-ink);
+    --color-text-muted:         var(--industrial-ink-soft);
+    --color-text-subtle:        var(--industrial-medium-gray);
+    --color-text-inverted:      var(--industrial-paper-raised);
+    --color-text-link:          var(--industrial-caution-blue);
+    --color-text-link-hover:    var(--industrial-medium-blue);
+
+    --color-border:             color-mix(in srgb, var(--industrial-deep-gray) 32%, var(--industrial-paper));
+    --color-border-strong:      var(--industrial-medium-gray);
+    --color-border-subtle:      color-mix(in srgb, var(--industrial-beige) 72%, white);
+    --color-divider:            var(--industrial-beige);
+
+    --color-action:             var(--industrial-deep-gray);
+    --color-action-hover:       var(--industrial-medium-green);
+    --color-action-active:      var(--industrial-safety-green);
+    --color-action-foreground:  var(--industrial-paper-raised);
+    --color-action-secondary:   var(--industrial-medium-blue);
+    --color-action-secondary-hover: var(--industrial-caution-blue);
+    --color-action-secondary-foreground: #FFFFFF;
+
+    --color-selection:          color-mix(in srgb, var(--industrial-light-blue) 65%, white);
+    --color-focus:              var(--industrial-caution-blue);
+    --color-focus-outer:        var(--industrial-paper-raised);
+
+    /* ── 5. Signal system: reserve these meanings consistently ───────────
+       The chart itself names the signal swatches. These role assignments
+       are a practical UI interpretation, not a claim about a formal standard. */
+
+    --color-status-success:             var(--industrial-safety-green);
+    --color-status-success-soft:        color-mix(in srgb, var(--industrial-safety-green) 12%, white);
+    --color-status-success-strong:      var(--industrial-medium-green);
+    --color-status-success-foreground:  #FFFFFF;
+
+    --color-status-warning:             var(--industrial-solar-yellow);
+    --color-status-warning-soft:        var(--industrial-soft-yellow);
+    --color-status-warning-strong:      var(--industrial-sandalwood);
+    --color-status-warning-foreground:  var(--industrial-ink);
+
+    --color-status-caution:              var(--industrial-caution-blue);
+    --color-status-caution-soft:         color-mix(in srgb, var(--industrial-light-blue) 38%, white);
+    --color-status-caution-foreground:   #FFFFFF;
+
+    --color-status-alert:                var(--industrial-alert-orange);
+    --color-status-alert-soft:           color-mix(in srgb, var(--industrial-alert-orange) 13%, white);
+    --color-status-alert-foreground:     var(--industrial-ink);
+
+    --color-status-danger:               var(--industrial-fire-red);
+    --color-status-danger-soft:          color-mix(in srgb, var(--industrial-fire-red) 10%, white);
+    --color-status-danger-foreground:    #FFFFFF;
+
+    --color-status-info:                 var(--industrial-medium-blue);
+    --color-status-info-soft:            color-mix(in srgb, var(--industrial-light-blue) 35%, white);
+    --color-status-info-foreground:      #FFFFFF;
+
+    --color-status-neutral:              var(--industrial-medium-gray);
+    --color-status-neutral-soft:         color-mix(in srgb, var(--industrial-light-gray) 42%, white);
+    --color-status-neutral-foreground:   var(--industrial-ink);
+
+    /* ── 6. Data visualization roles ────────────────────────────────────
+       Stable series order. Keep signal colors out of ordinary chart series
+       unless the data actually represents those signals.                    */
+
+    --color-data-1: var(--industrial-deep-gray);
+    --color-data-2: var(--industrial-medium-blue);
+    --color-data-3: var(--industrial-medium-green);
+    --color-data-4: var(--industrial-sandalwood);
+    --color-data-5: var(--industrial-caution-blue);
+    --color-data-6: var(--industrial-alert-orange);
+    --color-data-7: var(--industrial-fire-red);
+    --color-data-8: var(--industrial-light-green);
+
+    /* ── 7. Overlay and disabled roles ─────────────────────────────────── */
+
+    --color-overlay: color-mix(in srgb, var(--industrial-ink) 68%, transparent);
+    --color-disabled-surface: color-mix(in srgb, var(--industrial-light-gray) 45%, white);
+    --color-disabled-text: color-mix(in srgb, var(--industrial-ink) 42%, white);
+    --color-disabled-border: color-mix(in srgb, var(--industrial-medium-gray) 35%, white);
+  }
+
+  /* Optional dark theme. Source swatches stay unchanged; semantic roles move
+     to dark-compatible surfaces and text. Signal hues remain recognizable. */
+  [data-color-theme="dark"] {
+    color-scheme: dark;
+
+    --color-canvas:            var(--industrial-night);
+    --color-surface:           var(--industrial-night-raised);
+    --color-surface-muted:     var(--industrial-night-muted);
+    --color-surface-sunken:    color-mix(in srgb, var(--industrial-night) 72%, black);
+    --color-surface-accent:    color-mix(in srgb, var(--industrial-safety-green) 22%, var(--industrial-night));
+    --color-surface-selected:  color-mix(in srgb, var(--industrial-caution-blue) 28%, var(--industrial-night));
+    --color-surface-inverted:  var(--industrial-paper);
+
+    --color-text:              #F2F1E8;
+    --color-text-muted:        #D0D8D0;
+    --color-text-subtle:       #AABBB0;
+    --color-text-inverted:     var(--industrial-ink);
+    --color-text-link:         #AFCFDA;
+    --color-text-link-hover:   #D2E8EE;
+
+    --color-border:            color-mix(in srgb, var(--industrial-light-gray) 36%, var(--industrial-night));
+    --color-border-strong:     var(--industrial-medium-gray);
+    --color-border-subtle:     color-mix(in srgb, var(--industrial-light-gray) 18%, var(--industrial-night));
+    --color-divider:           color-mix(in srgb, var(--industrial-medium-gray) 55%, var(--industrial-night));
+
+    --color-action:            var(--industrial-light-green);
+    --color-action-hover:      #D0E8D6;
+    --color-action-active:     var(--industrial-safety-green);
+    --color-action-foreground: var(--industrial-ink);
+    --color-action-secondary:  var(--industrial-light-blue);
+    --color-action-secondary-hover: #D2E8EE;
+    --color-action-secondary-foreground: var(--industrial-ink);
+
+    --color-selection:         color-mix(in srgb, var(--industrial-caution-blue) 55%, var(--industrial-night));
+    --color-focus:             #AFCFDA;
+    --color-focus-outer:       var(--industrial-night);
+
+    --color-status-success-soft: color-mix(in srgb, var(--industrial-safety-green) 25%, var(--industrial-night));
+    --color-status-warning-soft: color-mix(in srgb, var(--industrial-solar-yellow) 22%, var(--industrial-night));
+    --color-status-caution-soft: color-mix(in srgb, var(--industrial-caution-blue) 30%, var(--industrial-night));
+    --color-status-alert-soft: color-mix(in srgb, var(--industrial-alert-orange) 22%, var(--industrial-night));
+    --color-status-danger-soft: color-mix(in srgb, var(--industrial-fire-red) 34%, var(--industrial-night));
+    --color-status-info-soft: color-mix(in srgb, var(--industrial-medium-blue) 30%, var(--industrial-night));
+    --color-status-neutral-soft: color-mix(in srgb, var(--industrial-medium-gray) 30%, var(--industrial-night));
+
+    --color-overlay: color-mix(in srgb, black 76%, transparent);
+    --color-disabled-surface: color-mix(in srgb, var(--industrial-night-muted) 70%, black);
+    --color-disabled-text: color-mix(in srgb, #F2F1E8 38%, var(--industrial-night));
+    --color-disabled-border: color-mix(in srgb, var(--industrial-medium-gray) 32%, var(--industrial-night));
+  }
+
+  /* Optional system preference, unless an explicit theme is selected. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-color-theme="light"]):not([data-color-theme="dark"]) {
+      color-scheme: dark;
+      --color-canvas: var(--industrial-night);
+      --color-surface: var(--industrial-night-raised);
+      --color-surface-muted: var(--industrial-night-muted);
+      --color-surface-sunken: color-mix(in srgb, var(--industrial-night) 72%, black);
+      --color-surface-accent: color-mix(in srgb, var(--industrial-safety-green) 22%, var(--industrial-night));
+      --color-surface-selected: color-mix(in srgb, var(--industrial-caution-blue) 28%, var(--industrial-night));
+      --color-surface-inverted: var(--industrial-paper);
+      --color-text: #F2F1E8;
+      --color-text-muted: #D0D8D0;
+      --color-text-subtle: #AABBB0;
+      --color-text-inverted: var(--industrial-ink);
+      --color-text-link: #AFCFDA;
+      --color-text-link-hover: #D2E8EE;
+      --color-border: color-mix(in srgb, var(--industrial-light-gray) 36%, var(--industrial-night));
+      --color-border-strong: var(--industrial-medium-gray);
+      --color-border-subtle: color-mix(in srgb, var(--industrial-light-gray) 18%, var(--industrial-night));
+      --color-divider: color-mix(in srgb, var(--industrial-medium-gray) 55%, var(--industrial-night));
+      --color-action: var(--industrial-light-green);
+      --color-action-hover: #D0E8D6;
+      --color-action-active: var(--industrial-safety-green);
+      --color-action-foreground: var(--industrial-ink);
+      --color-action-secondary: var(--industrial-light-blue);
+      --color-action-secondary-hover: #D2E8EE;
+      --color-action-secondary-foreground: var(--industrial-ink);
+      --color-selection: color-mix(in srgb, var(--industrial-caution-blue) 55%, var(--industrial-night));
+      --color-focus: #AFCFDA;
+      --color-focus-outer: var(--industrial-night);
+      --color-status-success-soft: color-mix(in srgb, var(--industrial-safety-green) 25%, var(--industrial-night));
+      --color-status-warning-soft: color-mix(in srgb, var(--industrial-solar-yellow) 22%, var(--industrial-night));
+      --color-status-caution-soft: color-mix(in srgb, var(--industrial-caution-blue) 30%, var(--industrial-night));
+      --color-status-alert-soft: color-mix(in srgb, var(--industrial-alert-orange) 22%, var(--industrial-night));
+      --color-status-danger-soft: color-mix(in srgb, var(--industrial-fire-red) 34%, var(--industrial-night));
+      --color-status-info-soft: color-mix(in srgb, var(--industrial-medium-blue) 30%, var(--industrial-night));
+      --color-status-neutral-soft: color-mix(in srgb, var(--industrial-medium-gray) 30%, var(--industrial-night));
+      --color-overlay: color-mix(in srgb, black 76%, transparent);
+      --color-disabled-surface: color-mix(in srgb, var(--industrial-night-muted) 70%, black);
+      --color-disabled-text: color-mix(in srgb, #F2F1E8 38%, var(--industrial-night));
+      --color-disabled-border: color-mix(in srgb, var(--industrial-medium-gray) 32%, var(--industrial-night));
+    }
+  }
+}
